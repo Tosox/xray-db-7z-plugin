@@ -22,8 +22,10 @@ The plugin works with 7‑Zip 19.00 and later. For the **Format options...** dia
 
 ## Opening and editing archives
 
-Open a `.db*` or `.xdb*` archive in 7-Zip like any other archive. The version is detected from the
-archive's contents, not its extension, so a renamed archive opens just as well.
+Open a `.db*` or `.xdb*` archive in 7-Zip like any other archive. 7-Zip recognizes the format by
+its contents, so archives with other names open too: mods' names such as
+`gamedata.db_base_meshes1`, renamed archives, or files without an extension. The version is detected
+from the contents as well.
 
 Inside the archive you can:
 

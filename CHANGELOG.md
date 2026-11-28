@@ -11,6 +11,8 @@ To upgrade, replace the DLL in 7-Zip's `Formats` folder.
 - The plugin is now licensed under the GNU GPL v3 or later.
 
 ### Added
+- Archives open whatever their name, for example `gamedata.db_base_meshes1` or a renamed
+  archive: the format is recognized by its contents.
 - The userdata of `xdb` archives appears as `[userdata].ltx`: edit it like any file, replace
   it, or delete it.
 - With the [Tosox/7zip](https://github.com/Tosox/7zip) fork, **Format options...** in the Add

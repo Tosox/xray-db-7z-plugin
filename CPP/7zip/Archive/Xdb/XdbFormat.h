@@ -113,6 +113,15 @@ struct CItem
 HRESULT PathToItemName(const UString &path, AString &name);
 
 /*
+  The quick check before 7-Zip opens a file with a name the format doesn't list. (p) holds the
+  start of the file; 7-Zip passes up to 1 MiB. Every chunk header in (p) must be one of ours,
+  each id at most once, with a plausible size. Returns k_IsArc_Res_YES when the chunks fill (p)
+  exactly and include the file table, k_IsArc_Res_NEED_MORE when they run past its end (7-Zip
+  treats that as "no" if (p) is the whole file), and k_IsArc_Res_NO otherwise.
+*/
+UInt32 CheckArchiveStart(const Byte *p, size_t size);
+
+/*
   Finds names that occur more than once (ASCII case-insensitively). Of each
   group, the last entry is kept, at the position of the first. (sources[i])
   is the index of the entry that belongs at position i, or -1 to drop it.

@@ -2,8 +2,6 @@
 
 #include "StdAfx.h"
 
-#include "CpuArch.h"
-
 #include "Windows/PropVariant.h"
 
 #include "7zip/Common/RegisterArc.h"
@@ -13,56 +11,32 @@
 namespace NArchive {
 namespace NXdb {
 
+IMP_CreateArcIn
+IMP_CreateArcOut
+
 static const char k_Exts[] =
     "db0 db1 db2 db3 db4 db5 db6 db7 db8 db9 dba dbb dbc dbd dbe dbf db "
     "xdb0 xdb1 xdb2 xdb3 xdb4 xdb5 xdb6 xdb7 xdb8 xdb9 xdba xdbb xdbc xdbd xdbe xdbf xdb";
 
-// The id of the first chunk, in each order that writers use.
-static const Byte k_Signature[] =
-{
-  4, 0x00, 0x00, 0x00, 0x00, // data
-  4, 0x9A, 0x02, 0x00, 0x00, // userdata (xdb)
-  4, 0x01, 0x00, 0x00, 0x80, // header, compressed
-  4, 0x01, 0x00, 0x00, 0x00  // header
-};
-
-static bool IsKnownChunkId(UInt32 id)
-{
-  return id == NChunkId::kData
-      || id == NChunkId::kUserData
-      || (id & ~NChunkId::kCompressedFlag) == NChunkId::kHeader;
-}
-
 API_FUNC_static_IsArc IsArc_Xdb(const Byte *p, size_t size)
 {
-  if (size < kChunkHeaderSize)
-    return k_IsArc_Res_NEED_MORE;
-  const UInt32 id = GetUi32(p);
-  if (!IsKnownChunkId(id))
-    return k_IsArc_Res_NO;
-  if (GetUi32(p + 4) != 0)
-    return k_IsArc_Res_YES;
-
-  // An empty first chunk must be followed by another of ours. Two empty data
-  // chunks in a row are rejected, so files that merely start with zeros are.
-  if (size < 2 * kChunkHeaderSize)
-    return k_IsArc_Res_NEED_MORE;
-  const UInt32 nextId = GetUi32(p + kChunkHeaderSize);
-  if (!IsKnownChunkId(nextId) || (id == NChunkId::kData && nextId == NChunkId::kData))
-    return k_IsArc_Res_NO;
-  return k_IsArc_Res_YES;
+  return CheckArchiveStart(p, size);
 }
 }
 
-// The signatures are too short to search for inside other files: 7-Zip
-// would find "archives" in the middle of SQLite databases and game files.
-// So, like its Base64 handler, the format is only tried by extension.
-REGISTER_ARC_IO(
+/*
+  Files with one of these extensions are opened as xdb first. Any other file is offered to the
+  format only if IsArc_Xdb() accepts its start, so mods' archives with names such as
+  gamedata.db_base_meshes1, and renamed ones, open too. There are no signatures: the chunk ids
+  are too short to search for, and 7-Zip would look for them in the middle of other files.
+*/
+REGISTER_ARC_R(
     "xdb", k_Exts, NULL, 0xB0,
-    k_Signature,
+    0, NULL,  // no signature
     0,
-    NArcInfoFlags::kMultiSignature | NArcInfoFlags::kByExtOnlyOpen,
     0,
+    0,
+    CreateArc, CreateArcOut,
     IsArc_Xdb)
 
 /*

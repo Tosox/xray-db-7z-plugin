@@ -4,10 +4,13 @@
 
 #include <string.h>
 
+#include "CpuArch.h"
+
 #include "Common/Defs.h"
 #include "Common/StringConvert.h"
 
 #include "Archive/Common/ItemNameUtils.h"
+#include "Archive/IArchive.h"
 
 #include "XdbFormat.h"
 
@@ -97,6 +100,39 @@ static int CompareIndicesByName(const unsigned *a, const unsigned *b, void *para
   if (res != 0)
     return res;
   return MyCompare(*a, *b);
+}
+
+// Larger userdata than this is taken as a sign that the file isn't an archive.
+static const UInt32 kMaxPlausibleUserDataSize = (UInt32)1 << 24;
+
+UInt32 CheckArchiveStart(const Byte *p, size_t size)
+{
+  bool seenData = false, seenHeader = false, seenUserData = false;
+  UInt64 pos = 0;
+  while (pos < size)
+  {
+    if (size - pos < kChunkHeaderSize)
+      return k_IsArc_Res_NEED_MORE;
+    const UInt32 id = GetUi32(p + (size_t)pos);
+    const UInt32 chunkSize = GetUi32(p + (size_t)pos + 4);
+    bool *seen;
+    if (id == NChunkId::kData)
+      seen = &seenData;
+    else if ((id & ~NChunkId::kCompressedFlag) == NChunkId::kHeader)
+      seen = &seenHeader;
+    else if (id == NChunkId::kUserData && chunkSize <= kMaxPlausibleUserDataSize)
+      seen = &seenUserData;
+    else
+      return k_IsArc_Res_NO;
+    // Writers put each chunk once; files that start with zeros look like data chunks in a row.
+    if (*seen)
+      return k_IsArc_Res_NO;
+    *seen = true;
+    pos += kChunkHeaderSize + (UInt64)chunkSize;
+  }
+  if (pos > size)
+    return k_IsArc_Res_NEED_MORE;
+  return seenHeader ? k_IsArc_Res_YES : k_IsArc_Res_NEED_MORE;
 }
 
 void FindDuplicateNames(const AStringVector &names, CIntVector &sources)
