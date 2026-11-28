@@ -29,9 +29,10 @@ repacking.
 | Shadow of Chernobyl (Russian) | `2947ru` |
 | Early builds 1114–2945 | `11xx`, `2215`, `2945` |
 
-The version is detected from the archive itself, so renamed archives open too. `xdb` and
-`2947ww` archives the plugin writes are tested by loading them in eight games, from Shadow of
-Chernobyl to Anomaly. The other versions are checked against reference tools, not yet in a game.
+The archive and its version are recognized by their contents, so archives with other extensions
+open too. `xdb`, `2947ww` and `2947ru` archives the plugin writes are tested by loading them in
+nine games, from Shadow of Chernobyl to Anomaly and Radiophobia 3. The other versions are checked
+against reference tools, not yet in a game.
 
 ## 📦 Installation
 

@@ -63,4 +63,12 @@
     Config = 'configs\default_controls.ltx'; Version = 'xdb'
     Edit = 'database\configs\configs.db'; New = 'database\patchs\zz_xdbtest_a.db'; NewB = 'database\patchs\zz_xdbtest_b.db'
   }
+  # Radiophobia 3 v1.18 (OGSR engine), the 2947ru game: archives named gamedata.db_base_*.
+  # Later versions pack SquashFS images (gamedata.sq_*) instead.
+  rp3 = @{
+    Root = 'C:\Games\Radiophobia 3 v1.18'
+    Exe = 'bin_x64\xrEngine.exe'; Cwd = ''; AppData = '_appdata_'
+    Config = 'config\default_controls.ltx'; Version = '2947ru'
+    Edit = 'gamedata.db_base_configs'; New = 'gamedata.db_zz_xdbtest_a'; NewB = 'gamedata.db_zz_xdbtest_b'
+  }
 }

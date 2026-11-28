@@ -310,7 +310,9 @@ function Get-DamagedOutcome($run, $hasA, $hasB, $fatal) {
   if ($run.ExitCode -eq -1073741819 -or $text -match "access violation|unhandled exception") { return "engine crashed (access violation)" }
   if ($run.StopReason -eq "Windows crash report") { return "engine crashed (Windows crash report)" }
   if ($run.DialogText.Trim() -or $fatal) { return "engine error: " + (Get-ErrorSummary $text.Trim()) }
-  if ($run.ExitCode) { return "engine stopped (exit code $($run.ExitCode))" }
+  # Quitting before either archive's config ran is the engine refusing the damaged one too, even
+  # with exit code 0 and no message (Radiophobia 3 stops so before its log file exists).
+  if ($null -ne $run.ExitCode) { return "engine stopped (exit code $($run.ExitCode))" }
   "no reaction"
 }
 
