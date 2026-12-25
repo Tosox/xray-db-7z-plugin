@@ -4,6 +4,7 @@
 - [Opening and editing archives](#opening-and-editing-archives)
 - [Creating archives](#creating-archives)
 - [Parameters](#parameters)
+- [Linux](#linux)
 - [The Tosox/7zip fork](#the-tosox7zip-fork)
 - [Userdata](#userdata)
 - [What 7-Zip shows](#what-7-zip-shows)
@@ -11,7 +12,7 @@
 
 ## Installation
 
-1. Download the latest release zip from [Releases](https://github.com/Tosox/xray-db-7z-plugin/releases).
+1. Download the latest `windows.zip` from [Releases](https://github.com/Tosox/xray-db-7z-plugin/releases).
 2. Pick the DLL that matches your 7‑Zip:
    - `XDB_x64.dll` for 64‑bit 7‑Zip (most installs)
    - `XDB_x86.dll` only if you run 32‑bit 7‑Zip
@@ -19,6 +20,7 @@
 
 The plugin works with 7‑Zip 19.00 and later. For the **Format options...** dialog, install the
 [Tosox/7zip](https://github.com/Tosox/7zip) fork instead of stock 7-Zip; see [below](#the-tosox7zip-fork).
+On Linux, see [Linux](#linux).
 
 ## Opening and editing archives
 
@@ -83,6 +85,57 @@ Versions and the games that use them (details in [db-format.md](db-format.md)):
 | `2945` | builds 2571–2945 |
 | `2215` | builds 1512–2232 |
 | `11xx` | builds 1114, 1154–1472 |
+
+## Linux
+
+`XDB_x64.so` is the same plugin for the `7z` command on 64-bit (x86-64) Linux. Download the latest
+`linux.tar.gz` from [Releases](https://github.com/Tosox/xray-db-7z-plugin/releases) and unpack it.
+Put the plugin into the `Formats` folder next to `7z.so`, and create that folder if it isn't there:
+
+```sh
+sudo mkdir -p /usr/lib/7zip/Formats
+sudo cp bin/XDB_x64.so /usr/lib/7zip/Formats/
+7z i | grep xdb    # shows the plugin's format if it was loaded
+```
+
+It needs:
+
+- a `7z` that can load plugins, which is one that comes with a `7z.so`, in version 23.01 or later.
+  The `7zip` packages of CachyOS, Arch, Debian 13 and Ubuntu 24.04 are; the `7zz` and `7za`
+  commands aren't. `p7zip` doesn't work either: `7z i` lists the plugin there, but `7z` crashes
+  when it uses it. Run `7z` alone to see which one you have;
+- glibc 2.34 or later.
+
+Everything works as described in this guide, but only on the command line. Archive managers such as
+Ark don't know the format, even though some of them use `7z`. The fork is for Windows only.
+
+```sh
+7z x gamedata.db0 -ogamedata                          # extract
+cd gamedata && 7z a ../mymod.db0 -txdb '*'            # pack
+7z a ../mymod.db0 -txdb -mdbver=2947ww '*'            # pack for Shadow of Chernobyl
+7z a ../mymod.db0 -txdb '-mxdb_ud=../userdata.ltx' '*'
+7z u ../old_build.db -txdb -mdbver=xdb '-x!*'         # convert; quote the !
+```
+
+**Upper and lower case.** Names in the archives are lowercase, as the games don't distinguish them,
+but 7-Zip on Linux does. If your folders have uppercase letters, add `-ssc-` when you update an
+existing archive, so that `Textures/a.dds` replaces `textures/a.dds`:
+
+```sh
+7z u ../mymod.db0 -ssc- '*'
+```
+
+Without it, 7-Zip takes them for two files, and the plugin refuses the update with *File exists*.
+Two files in a folder whose names differ only in case can't be packed for the same reason.
+
+**Error messages** are Linux's own there:
+
+| Message | Meaning |
+|---|---|
+| File exists | Two files would have the same name, see above. |
+| Invalid or incomplete multibyte or wide character | A name has a character that Windows-1251 can't store. |
+| Invalid argument | An empty name or folder name. |
+| File too large | The archive would exceed 4 GiB. |
 
 ## The Tosox/7zip fork
 

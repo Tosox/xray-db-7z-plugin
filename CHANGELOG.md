@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.1.0
+
+The plugin now also runs on Linux, for the `7z` command.
+
+### Added
+- Linux support: `XDB_x64.so` for the `7z` command on 64-bit systems. The
+  [usage guide](https://github.com/Tosox/xray-db-7z-plugin/blob/master/docs/usage.md#linux)
+  explains the installation and requirements.
+
+### Changed
+- Windows and Linux have separate downloads.
+
+### Fixed
+- Some damaged compressed files made the plugin read past the end of their data; they are now
+  reported as damaged.
+
 ## v1.0.0
 
 A rewrite of the plugin, tested against every archive version and in nine games.

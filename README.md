@@ -8,7 +8,7 @@
   <a href="https://github.com/Tosox/xray-db-7z-plugin/actions/workflows/build.yml"><img src="https://github.com/Tosox/xray-db-7z-plugin/actions/workflows/build.yml/badge.svg" alt="Build"></a>
   <a href="https://github.com/Tosox/xray-db-7z-plugin/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue.svg" alt="License: GPL v3"></a>
   <a href="https://github.com/Tosox/xray-db-7z-plugin/releases"><img src="https://img.shields.io/github/downloads/Tosox/xray-db-7z-plugin/total.svg?label=downloads&color=green" alt="Downloads"></a>
-  <img src="https://img.shields.io/badge/platform-Windows-0078D6.svg" alt="Platform: Windows">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-0078D6.svg" alt="Platform: Windows and Linux">
 </p>
 
 <p align="center">
@@ -36,12 +36,15 @@ against reference tools, not yet in a game.
 
 ## 📦 Installation
 
-1. Download the latest zip from [Releases](https://github.com/Tosox/xray-db-7z-plugin/releases).
+1. Download the latest `windows.zip` from [Releases](https://github.com/Tosox/xray-db-7z-plugin/releases).
 2. Copy `XDB_x64.dll` into 7-Zip's `Formats` folder, for example `C:\Program Files\7-Zip\Formats`.
    Create the folder if it isn't there. Use `XDB_x86.dll` for 32-bit 7-Zip.
 3. Open any `.db*` or `.xdb*` archive, for example with right-click → **7-Zip** → **Open archive**.
 
 Works with 7-Zip 19.00 and later.
+
+On Linux, the plugin works with the `7z` command. See the [usage guide](docs/usage.md#linux) for the
+installation.
 
 ## 🛠️ Packing a mod
 
