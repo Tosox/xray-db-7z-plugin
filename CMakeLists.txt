@@ -22,6 +22,7 @@ endforeach()
 # --- Plugin sources ---------------------------------------------------------
 
 set(XDB_SOURCES
+  ${XDB_DIR}/Cp1251.cpp
   ${XDB_DIR}/XdbCodec.cpp
   ${XDB_DIR}/XdbFormat.cpp
   ${XDB_DIR}/XdbHandler.cpp
