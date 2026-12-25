@@ -40,3 +40,42 @@ jobs:
           path: |
             _build/${{ matrix.arch }}/bin/Release/*.dll
           retention-days: 1
+
+  build-linux:
+    # Its glibc is the oldest one the .so runs with, so don't raise this without need.
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Configure (CMake Release)
+        run: cmake -S . -B _build/linux -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build _build/linux --parallel
+
+      - name: Test
+        run: ctest --test-dir _build/linux --output-on-failure
+
+      - name: Test with Ubuntu's 7zip
+        run: |
+          sudo apt-get update && sudo apt-get install -y 7zip
+          sudo mkdir -p /usr/lib/7zip/Formats
+          sudo cp _build/linux/bin/XDB_x64.so /usr/lib/7zip/Formats/
+          mkdir -p mod/configs mod/тест
+          seq 1 20000 > mod/configs/numbers.ltx
+          echo test > "mod/тест/файл №1.ltx"
+          (cd mod && 7z a ../mod.db0 -txdb '*')
+          7z l mod.db0 | grep 'DB-Format = xdb'
+          7z x mod.db0 -oout '-x![userdata].ltx'
+          diff -r mod out
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: XDB_Linux
+          path: _build/linux/bin/XDB_x64.so
+          retention-days: 1

@@ -71,15 +71,19 @@ jobs:
           path: artifact
 
       # Exact names, so that a missing file fails the release instead of leaving it out.
-      - name: Create release zip
+      - name: Create the Windows and Linux downloads
         run: |
+          name=${{ env.PLUGIN_NAME }}-${{ github.event.inputs.build-ver }}
           mkdir -p release/bin release/licenses
-          cp artifact/XDB_x64/XDB_x64.dll artifact/XDB_Win32/XDB_x86.dll release/bin/
           cp LICENSE NOTICE release/
           cp third_party/7zip/DOC/License.txt release/licenses/7zip-License.txt
           cp third_party/lzokay/LICENSE release/licenses/lzokay-LICENSE.txt
+          cp -r release $name-linux
+          cp artifact/XDB_Linux/XDB_x64.so $name-linux/bin/
+          tar -czf $name-linux.tar.gz $name-linux
+          cp artifact/XDB_x64/XDB_x64.dll artifact/XDB_Win32/XDB_x86.dll release/bin/
           cd release
-          zip -r ../${{ env.PLUGIN_NAME }}-${{ github.event.inputs.build-ver }}.zip .
+          zip -r ../$name-windows.zip .
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
@@ -90,7 +94,8 @@ jobs:
           name: ${{ github.event.inputs.build-ver }}
           body_path: artifact/release-notes/release-notes.md
           files: |
-            ${{ env.PLUGIN_NAME }}-${{ github.event.inputs.build-ver }}.zip
+            ${{ env.PLUGIN_NAME }}-${{ github.event.inputs.build-ver }}-windows.zip
+            ${{ env.PLUGIN_NAME }}-${{ github.event.inputs.build-ver }}-linux.tar.gz
           draft: false
           prerelease: false
           make_latest: true
