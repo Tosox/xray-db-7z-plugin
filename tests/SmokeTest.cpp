@@ -1,13 +1,23 @@
 // Checks that the build itself is sound: the CRC table is initialized and the
-// plugin DLL exports what 7-Zip expects.
+// plugin (.dll or .so) exports what 7-Zip expects, and nothing else.
 
+#ifdef _WIN32
 #include <windows.h>
+#endif
 
 #include <string>
 
 #include <gtest/gtest.h>
 
 #include "7zCrc.h"
+
+#include "Common/MyWindows.h"
+#include "Common/StringConvert.h"
+#include "Windows/DLL.h"
+
+#ifdef _WIN32
+HINSTANCE g_hInstance; // 7-Zip's DLL.cpp wants one
+#endif
 
 namespace {
 
@@ -23,19 +33,13 @@ class PluginDll : public testing::Test
 protected:
   void SetUp() override
   {
-    _module = LoadLibraryA(XDB_PLUGIN_PATH);
-    ASSERT_NE(_module, nullptr) << "cannot load " << XDB_PLUGIN_PATH;
+    ASSERT_TRUE(_library.Load(us2fs(MultiByteToUnicodeString(XDB_PLUGIN_PATH, CP_UTF8))))
+        << "cannot load " << XDB_PLUGIN_PATH;
   }
 
-  void TearDown() override
-  {
-    if (_module)
-      FreeLibrary(_module);
-  }
+  void *Get(const char *name) const { return (void *)GetProcAddress(_library.Get_HMODULE(), name); }
 
-  FARPROC Get(const char *name) const { return GetProcAddress(_module, name); }
-
-  HMODULE _module = nullptr;
+  NWindows::NDLL::CLibrary _library;
 };
 
 TEST_F(PluginDll, RegistersOneFormat)
@@ -51,10 +55,19 @@ TEST_F(PluginDll, RegistersOneFormat)
 
 TEST_F(PluginDll, ExportsArchiveEntryPoints)
 {
-  for (const char *name : { "CreateObject", "GetHandlerProperty2", "GetIsArc" })
+  for (const char *name : { "CreateObject", "GetHandlerProperty2", "GetIsArc", "GetModuleProp" })
     EXPECT_NE(Get(name), nullptr) << name;
 }
 
+// 7-Zip's DllExports2.cpp would also add a "Copy" codec and a "CRC32" hasher to 7-Zip.
+TEST_F(PluginDll, ExportsNoCodecsOrHashers)
+{
+  for (const char *name : { "GetNumberOfMethods", "GetMethodProperty", "CreateDecoder", "CreateEncoder",
+           "GetHashers", "SetCodecs" })
+    EXPECT_EQ(Get(name), nullptr) << name;
+}
+
+#ifdef _WIN32
 // What Explorer shows in the DLL's properties, from Xdb.rc.in.
 TEST(PluginFile, CarriesTheProjectVersion)
 {
@@ -71,6 +84,7 @@ TEST(PluginFile, CarriesTheProjectVersion)
   ASSERT_TRUE(VerQueryValueA(&info[0], "\\StringFileInfo\\040904B0\\ProductName", (void **)&value, &len));
   EXPECT_STREQ(value, "Xray DB 7z Plugin");
 }
+#endif
 
 // Read by the Tosox/7zip fork; the name must be undecorated, also on Win32.
 TEST_F(PluginDll, ExportsFormatOptions)

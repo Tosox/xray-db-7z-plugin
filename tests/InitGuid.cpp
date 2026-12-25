@@ -1,5 +1,5 @@
 // Defines the 7-Zip interface GUIDs for the test executable.
-// The plugin DLL gets them from DllExports2.cpp instead.
+// The plugin gets them from XdbExports.cpp instead.
 
 #include "Common/MyWindows.h"
 #include "Common/MyInitGuid.h"

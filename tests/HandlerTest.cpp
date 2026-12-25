@@ -66,7 +66,7 @@ TEST(Handler, ListsItemsAndProperties)
   ASSERT_EQ(arc.Open(BuildArchive(kVersion_Xdb, files)), S_OK);
   ASSERT_EQ(arc.NumItems(), files.size());
 
-  EXPECT_EQ(GetStringProp(arc.Handler, 1, kpidPath), UString(L"config\\system.ltx"));
+  EXPECT_EQ(GetPathProp(arc.Handler, 1), UString(L"config\\system.ltx"));
   EXPECT_EQ(GetUInt64Prop(arc.Handler, 1, kpidSize), files[1].Data.size());
   EXPECT_EQ(GetStringProp(arc.Handler, 1, kpidMethod), UString(L"LZO"));
   EXPECT_EQ(GetStringProp(arc.Handler, 2, kpidMethod), UString(L"Store"));

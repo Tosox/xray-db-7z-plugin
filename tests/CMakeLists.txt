@@ -22,6 +22,10 @@ target_include_directories(xray_re_reference PUBLIC
   ${XRAY_RE_ROOT}/sources/xray_re
 )
 target_compile_definitions(xray_re_reference PRIVATE _CRT_SECURE_NO_WARNINGS)
+if(NOT MSVC)
+  # At -O3, gcc vectorizes this old miniLZO's overlapping copies, which then decode wrongly.
+  set_source_files_properties(${XRAY_RE_ROOT}/sources/utils/converter/lzo/minilzo.c PROPERTIES COMPILE_OPTIONS "-fno-tree-vectorize")
+endif()
 
 add_executable(xdb_tests
   HandlerTest.cpp
@@ -36,14 +40,19 @@ add_executable(xdb_tests
   SmokeTest.cpp
   UpdateTest.cpp
   ${Z7_ROOT}/CPP/7zip/Common/FileStreams.cpp
+  ${Z7_ROOT}/CPP/Windows/DLL.cpp
 )
 
 target_link_libraries(xdb_tests PRIVATE xdb_core xray_re_reference GTest::gtest_main)
 
-# The smoke test loads the real plugin DLL.
+# The smoke test loads the real plugin.
 add_dependencies(xdb_tests Xdb)
 target_compile_definitions(xdb_tests PRIVATE XDB_PLUGIN_PATH="$<TARGET_FILE:Xdb>" XDB_VERSION="${PROJECT_VERSION}")
-target_link_libraries(xdb_tests PRIVATE version)
+if(WIN32)
+  target_link_libraries(xdb_tests PRIVATE version)
+else()
+  target_link_libraries(xdb_tests PRIVATE ${CMAKE_DL_LIBS})
+endif()
 
 include(GoogleTest)
 gtest_discover_tests(xdb_tests DISCOVERY_MODE PRE_TEST)
