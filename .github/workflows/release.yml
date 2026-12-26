@@ -2,10 +2,6 @@ name: Create Release
 
 on:
   workflow_dispatch:
-    inputs:
-      build-ver:
-        description: Build version (tag), e.g. v1.0.0
-        required: true
 
 env:
   PLUGIN_NAME: xray-db-7z-plugin
@@ -13,6 +9,8 @@ env:
 jobs:
   check:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - name: Only from master
         if: github.ref_name != 'master'
@@ -23,18 +21,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Tag matches the version in CMakeLists.txt
+      - name: Version from CMakeLists.txt
+        id: version
         run: |
-          version=$(sed -n 's/^project(xdb_plugin VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
-          if [ "v$version" != "${{ github.event.inputs.build-ver }}" ]; then
-            echo "::error::the tag ${{ github.event.inputs.build-ver }} doesn't match version $version in CMakeLists.txt"
+          tag=v$(sed -n 's/^project(xdb_plugin VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          existing=$(git ls-remote origin "refs/tags/$tag")
+          if [ -n "$existing" ]; then
+            echo "::error::$tag is already released; raise the version in CMakeLists.txt"
             exit 1
           fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       # The release body is the tag's section of CHANGELOG.md: from "## <tag>" to the next "## ".
       - name: Release notes from CHANGELOG.md
         run: |
-          tag="${{ github.event.inputs.build-ver }}"
+          tag="${{ steps.version.outputs.tag }}"
           awk -v h="## $tag" '$0 == h || index($0, h " ") == 1 { found = 1; next } /^## / { found = 0 } found' CHANGELOG.md > release-notes.md
           if ! grep -q '[^[:space:]]' release-notes.md; then
             echo "::error::CHANGELOG.md has no section for $tag"
@@ -57,6 +58,7 @@ jobs:
     permissions:
       contents: write
     needs:
+      - check
       - build
 
     steps:
@@ -73,7 +75,7 @@ jobs:
       # Exact names, so that a missing file fails the release instead of leaving it out.
       - name: Create the Windows and Linux downloads
         run: |
-          name=${{ env.PLUGIN_NAME }}-${{ github.event.inputs.build-ver }}
+          name=${{ env.PLUGIN_NAME }}-${{ needs.check.outputs.tag }}
           mkdir -p release/bin release/licenses
           cp LICENSE NOTICE release/
           cp third_party/7zip/DOC/License.txt release/licenses/7zip-License.txt
@@ -90,12 +92,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tag_name: ${{ github.event.inputs.build-ver }}
-          name: ${{ github.event.inputs.build-ver }}
+          tag_name: ${{ needs.check.outputs.tag }}
+          name: ${{ needs.check.outputs.tag }}
           body_path: artifact/release-notes/release-notes.md
           files: |
-            ${{ env.PLUGIN_NAME }}-${{ github.event.inputs.build-ver }}-windows.zip
-            ${{ env.PLUGIN_NAME }}-${{ github.event.inputs.build-ver }}-linux.tar.gz
+            ${{ env.PLUGIN_NAME }}-${{ needs.check.outputs.tag }}-windows.zip
+            ${{ env.PLUGIN_NAME }}-${{ needs.check.outputs.tag }}-linux.tar.gz
           draft: false
           prerelease: false
           make_latest: true
