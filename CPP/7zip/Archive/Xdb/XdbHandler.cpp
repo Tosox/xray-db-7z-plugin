@@ -4,7 +4,6 @@
 #include "StdAfx.h"
 
 #include "Common/ComTry.h"
-#include "Common/StringConvert.h"
 #include "Windows/PropVariant.h"
 
 #include "7zip/Archive/Common/OutStreamWithCRC.h"
@@ -14,6 +13,7 @@
 
 #include "7zCrc.h"
 
+#include "Cp1251.h"
 #include "XdbCodec.h"
 #include "XdbHandler.h"
 
@@ -70,7 +70,7 @@ Z7_COM7F_IMF(CHandler::GetArchiveProperty(PROPID propID, PROPVARIANT *value))
       {
         AString text;
         text.SetFrom_Chars_SizeT((const char *)(const Byte *)_arc.UserData, _arc.UserData.Size());
-        prop = MultiByteToUnicodeString(text, kNameCodePage);
+        prop = Cp1251ToUnicode(text);
       }
       break;
   }

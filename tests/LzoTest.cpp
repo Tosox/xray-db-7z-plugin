@@ -107,6 +107,16 @@ TEST(Lzo, LzokayRejectsWrongSize)
   EXPECT_FALSE(LzokayDecompress(LzokayCompress(sample), sample.size() - 1, decoded));
 }
 
+TEST(Lzo, RejectsRunLengthsThatNeverEnd)
+{
+  // A zero says that the length goes on in the next byte; lzokay once followed them out of the stream.
+  for (size_t size : { 3, 16, 1000 })
+  {
+    CBytes decoded;
+    EXPECT_FALSE(LzokayDecompress(CBytes(size, 0), 100000, decoded)) << size;
+  }
+}
+
 TEST(Lzo, ExpansionLimitFitsRealStreams)
 {
   // Zeros compress better than anything else; both compressors' output must pass.

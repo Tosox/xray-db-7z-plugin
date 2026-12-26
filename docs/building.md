@@ -20,6 +20,23 @@
    - `_build/x64/bin/Release/XDB_x64.dll`
    - `_build/Win32/bin/Release/XDB_x86.dll`
 
+### Linux
+
+With gcc and CMake 3.21 or later:
+
+```sh
+git submodule update --init --recursive
+cmake -S . -B _build/linux
+cmake --build _build/linux --parallel
+ctest --test-dir _build/linux
+```
+
+The result is `_build/linux/bin/XDB_x64.so`. The release's `.so` is built on Ubuntu 24.04.
+
+**Distribution notes:** no code or build step is specific to a distribution, CachyOS included. All
+Linux-only parts are behind `#ifndef _WIN32` in the code and `if(NOT WIN32)` or `else()` in CMake.
+Something that only one distribution needs should get a comment that names it, and a line here.
+
 ## Tests
 
 - `ctest` runs the unit tests: every archive version is written, read back and compared with the
@@ -39,6 +56,8 @@
   - `XdbHeader.*`, `XdbFormat.*` - the file table and on-disk constants
   - `XdbLzhuf.*`, `XdbScrambler.*`, `XdbCodec.*` - compression and the header cipher
   - `XdbRegister.cpp` - format registration and the options for the fork's dialog
+  - `XdbExports.cpp`, `Xdb.def` (Windows), `Xdb.map` (Linux) - what the plugin exports
+  - `Cp1251.*` - the code page of the names
 - `docs/db-format.md` - description of the archive format
 - `tests` - unit tests (GoogleTest); `tests/game` - tests against installed games
 - `third_party/7zip` - upstream 7‑Zip sources

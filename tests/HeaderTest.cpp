@@ -1,5 +1,8 @@
 #include <gtest/gtest.h>
 
+#include "Common/StringConvert.h"
+
+#include "Cp1251.h"
 #include "XdbHeader.h"
 
 #include "TestData.h"
@@ -314,7 +317,24 @@ TEST(ItemName, ConvertsCyrillicAndLowercasesAscii)
 
   CItem item;
   item.Name = name;
-  EXPECT_EQ(item.GetPath(), UString(L"Конфиг\\weapons\\Файл.ltx"));
+  UString path = item.GetPath();
+  path.Replace(L'/', L'\\');
+  EXPECT_EQ(path, UString(L"Конфиг\\weapons\\Файл.ltx"));
+}
+
+TEST(Cp1251, ConvertsEveryByteAndBack)
+{
+  AString bytes;
+  for (unsigned c = 1; c < 0x100; c++)
+    bytes.Add_Char((char)(Byte)c);
+  const UString unicode = Cp1251ToUnicode(bytes);
+  ASSERT_EQ(unicode.Len(), bytes.Len());
+#ifdef _WIN32
+  EXPECT_EQ(unicode, MultiByteToUnicodeString(bytes, 1251));
+#endif
+  AString back;
+  ASSERT_TRUE(UnicodeToCp1251(unicode, back));
+  EXPECT_EQ(back, bytes);
 }
 
 TEST(ItemName, StripsSeparatorsAndRejectsEmptyOrUnencodable)

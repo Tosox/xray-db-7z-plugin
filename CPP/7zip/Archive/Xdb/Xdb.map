@@ -1,0 +1,15 @@
+/* Exports of the .so on Linux: the names in Xdb.def. Everything else stays private. */
+{
+  global:
+    CreateObject;
+    GetHandlerProperty;
+    GetNumberOfFormats;
+    GetHandlerProperty2;
+    GetIsArc;
+    SetLargePageMode;
+    SetCaseSensitive;
+    GetModuleProp;
+    GetFormatOptions;
+  local:
+    *;
+};

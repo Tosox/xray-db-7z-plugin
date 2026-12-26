@@ -7,11 +7,11 @@
 #include "CpuArch.h"
 
 #include "Common/Defs.h"
-#include "Common/StringConvert.h"
 
 #include "Archive/Common/ItemNameUtils.h"
 #include "Archive/IArchive.h"
 
+#include "Cp1251.h"
 #include "XdbFormat.h"
 
 namespace NArchive {
@@ -59,7 +59,7 @@ const char *GetMethodName(EMethod method)
 
 UString CItem::GetPath() const
 {
-  UString path = MultiByteToUnicodeString(Name, kNameCodePage);
+  UString path = Cp1251ToUnicode(Name);
   path.Replace(L'\\', L'/');
   return NItemName::GetOsPath(path);
 }
@@ -82,11 +82,8 @@ HRESULT PathToItemName(const UString &path, AString &name)
   if (s.IsEmpty() || s.Find(L"\\\\") >= 0)
     return k_hres_BadName;
 
-  bool defaultCharUsed = false;
-  name = UnicodeStringToMultiByte(s, kNameCodePage, '_', defaultCharUsed);
-  // The round trip also catches Windows' "best fit" replacements, which change ü to u without
-  // reporting it: a name must be stored exactly as given, or the game won't find the file.
-  if (defaultCharUsed || MultiByteToUnicodeString(name, kNameCodePage) != s)
+  // A name must be stored exactly as given, or the game won't find the file.
+  if (!UnicodeToCp1251(s, name))
     return k_hres_NotInCodePage;
   // The engine looks names up in lowercase; only ASCII is folded, as in the original tools.
   name.MakeLower_Ascii();

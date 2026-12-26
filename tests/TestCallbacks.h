@@ -49,6 +49,14 @@ inline UString GetStringProp(IInArchive *handler, UInt32 index, PROPID propID)
   return prop.vt == VT_BSTR ? UString(prop.bstrVal) : UString();
 }
 
+// An item's path with Windows' separators; on Linux, 7-Zip uses /.
+inline UString GetPathProp(IInArchive *handler, UInt32 index)
+{
+  UString path = GetStringProp(handler, index, kpidPath);
+  path.Replace(L'/', L'\\');
+  return path;
+}
+
 inline UString GetArcStringProp(IInArchive *handler, PROPID propID)
 {
   NWindows::NCOM::CPropVariant prop;

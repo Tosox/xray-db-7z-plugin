@@ -4,6 +4,10 @@
 #ifndef ZIP7_INC_XDB_FORMAT_H
 #define ZIP7_INC_XDB_FORMAT_H
 
+#ifndef _WIN32
+#include <errno.h>
+#endif
+
 #include "Common/MyString.h"
 #include "Common/MyTypes.h"
 #include "Common/MyVector.h"
@@ -25,8 +29,13 @@ namespace NChunkId
 
 const unsigned kChunkHeaderSize = 8; // UInt32 id, UInt32 size
 
-// Names are stored in the Windows Cyrillic code page.
-const unsigned kNameCodePage = 1251;
+#ifndef _WIN32
+// 7-Zip's errors on Linux are errno values. These are the closest ones to those Windows errors
+// that 7-Zip doesn't translate itself.
+#define ERROR_FILE_TOO_LARGE          EFBIG
+#define ERROR_INVALID_NAME            EINVAL
+#define ERROR_NO_UNICODE_TRANSLATION  EILSEQ
+#endif
 
 // Update errors that 7-Zip shows with a message naming the problem.
 const HRESULT k_hres_TooLarge = HRESULT_FROM_WIN32(ERROR_FILE_TOO_LARGE);         // past a 4 GiB field
@@ -82,7 +91,7 @@ const char *GetMethodName(EMethod method);
 
 struct CItem
 {
-  AString Name;    // as stored: CP1251, '\' separators, no trailing separator
+  AString Name;    // as stored: CP1251 (Cp1251.h), '\' separators, no trailing separator
   UInt32 Offset;   // absolute position in the archive; 0 for directories
   UInt32 Size;
   UInt32 PackSize;
