@@ -49,8 +49,8 @@ public:
   void Clear();
 
   /*
-    Returns S_FALSE if the stream is not a DB archive. A damaged file table
-    still opens (S_OK) with HeadersError set and no items.
+    Returns S_FALSE if the stream is not a DB archive. A damaged compressed
+    file table still opens (S_OK) with HeadersError set and no items.
   */
   HRESULT Open(IInStream *stream, IArchiveOpenCallback *callback);
 };

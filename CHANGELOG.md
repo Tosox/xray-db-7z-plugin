@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.2.0
+
+### Fixed
+- Other X-Ray files such as `level.hom` or `lanims.xr` no longer open as empty archives with a
+  "Headers Error".
+
 ## v1.1.0
 
 The plugin now also runs on Linux, for the `7z` command.
