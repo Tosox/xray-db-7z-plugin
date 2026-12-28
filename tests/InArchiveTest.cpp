@@ -210,8 +210,17 @@ TEST(InArchive, RejectsOffsetsOutsideTheDataChunk)
   AppendChunk(bytes, NChunkId::kHeader, ToBytes(table));
 
   CInArchive arc;
-  ASSERT_EQ(Open(arc, bytes), S_OK);
-  EXPECT_TRUE(arc.HeadersError);
+  EXPECT_EQ(Open(arc, bytes), S_FALSE);
+}
+
+TEST(InArchive, RejectsOtherChunkedFiles)
+{
+  // Like level.hom: a version in chunk 0 and plain data in chunk 1.
+  CBytes bytes;
+  AppendChunk(bytes, NChunkId::kData, CBytes(4, 0));
+  AppendChunk(bytes, NChunkId::kHeader, MakeRandomBytes(300));
+  CInArchive arc;
+  EXPECT_EQ(Open(arc, bytes), S_FALSE);
 }
 
 TEST(InArchive, RemoveDuplicateNamesKeepsLastAtFirstPosition)

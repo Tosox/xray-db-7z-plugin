@@ -199,6 +199,7 @@ HRESULT CInArchive::Open(IInStream *stream, IArchiveOpenCallback *callback)
       return res;
   }
 
+  const bool isCompressed = (_header.Id & NChunkId::kCompressedFlag) != 0;
   if (_header.Size > kMaxHeaderChunkSize)
     HeadersError = true;
   else
@@ -206,10 +207,14 @@ HRESULT CInArchive::Open(IInStream *stream, IArchiveOpenCallback *callback)
     CByteBuffer payload(_header.Size);
     RINOK(InStream_SeekSet(stream, _header.Pos))
     RINOK(ReadStream_FALSE(stream, payload, payload.Size()))
-    const bool isCompressed = (_header.Id & NChunkId::kCompressedFlag) != 0;
     if (!DecodeHeader(payload, isCompressed))
       HeadersError = true;
   }
+
+  // Other X-Ray files (level.hom, lanims.xr) also start with chunks 0 and 1, but only DB
+  // archives set the compressed flag.
+  if (HeadersError && !isCompressed)
+    return S_FALSE;
 
   if (!HeadersError && Version == kVersion_11xx)
   {
